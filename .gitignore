@@ -1,0 +1,23 @@
+# Datos (no se suben al repositorio)
+intermediate/
+*.parquet
+*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Streamlit (secretos locales)
+.streamlit/secrets.toml
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Historial de Dagster (ejecuciones y bitácoras locales)
+.dagster/
