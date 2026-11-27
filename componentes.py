@@ -39,6 +39,12 @@ header[data-testid="stHeader"] {{ display: none; }}
 /* Paneles blancos: cualquier st.container(key="panel_...") */
 [class*="st-key-panel"] {{ background: #FFFFFF; border: 1px solid {cfg.GRIS_LINEA}; border-radius: 10px; padding: 20px 22px; }}
 
+/* Barras de filtros: cualquier st.container(key="barra_...") */
+[class*="st-key-barra"] {{ background: #FFFFFF; border: 1px solid {cfg.GRIS_LINEA}; border-radius: 10px; padding: 10px 18px; }}
+[class*="st-key-barra"] [data-testid="stRadio"] label p {{ font-size: 14px; }}
+.barra-titulo {{ font-size: 14px; font-weight: 700; color: {cfg.NEGRO}; }}
+.barra-ayuda {{ font-size: 12px; color: {cfg.GRIS_TEXTO}; }}
+
 /* Títulos de sección */
 .seccion-titulo {{ font-size: 17px; font-weight: 700; color: {cfg.NEGRO}; margin: 0; }}
 .seccion-sub {{ font-size: 12px; color: {cfg.GRIS_TEXTO}; margin-top: 2px; }}

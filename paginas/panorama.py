@@ -26,14 +26,19 @@ fecha_archivo = datos.fecha_archivo_base()
 base, _, _ = datos.cargar_datos(fecha_archivo)
 comp.encabezado(m.ultimo_mes(base), "Panorama", con_fecha=False)
 
+st.markdown(f'<div class="nota">Puestos de trabajo afiliados al IMSS · último dato: {m.nombre_mes(m.ultimo_mes(base))}</div>',
+            unsafe_allow_html=True)
+
 # =============================================================================
-# 0. Tipo de puesto (en el mismo renglón que la fecha del último dato)
+# 0. Tipo de puesto (barra de filtro: cambia toda la página)
 # =============================================================================
-col_fecha, col_tipo = st.columns([3, 2], vertical_alignment="bottom")
-col_fecha.markdown(f'<div class="nota">Puestos de trabajo afiliados al IMSS · último dato: {m.nombre_mes(m.ultimo_mes(base))}</div>',
-                   unsafe_allow_html=True)
-tipo = col_tipo.radio("Tipo de puesto", list(cfg.TIPOS_PUESTO), format_func=cfg.TIPOS_PUESTO.get,
-                      horizontal=True, label_visibility="collapsed", key="panorama_tipo")
+with st.container(key="barra_tipo"):
+    col_texto, col_tipo = st.columns([2, 3], vertical_alignment="center")
+    col_texto.markdown('<div class="barra-titulo">Tipo de puesto</div>'
+                       '<div class="barra-ayuda">Cambia las tarjetas y todas las gráficas de esta página</div>',
+                       unsafe_allow_html=True)
+    tipo = col_tipo.radio("Tipo de puesto", list(cfg.TIPOS_PUESTO), format_func=cfg.TIPOS_PUESTO.get,
+                          horizontal=True, label_visibility="collapsed", key="panorama_tipo")
 
 # Textos que cambian con el tipo de puesto
 TEXTOS_TIPO = {
@@ -184,11 +189,15 @@ def seccion_cambio(fecha_archivo, tipo, fecha, puestos_mayuscula):
         NOMBRES_MES[numero] = nombre.capitalize()
     anios = list(range(fecha.year, cfg.ANIO_INICIO_SERIES - 1, -1))
 
-    col_texto, col_mes, col_anio, _ = st.columns([1.6, 1.2, 0.8, 4], vertical_alignment="bottom")
-    col_texto.markdown(f'<div class="seccion-titulo">Comparar {mes} contra:</div>', unsafe_allow_html=True)
-    mes_base = col_mes.selectbox("Mes", list(NOMBRES_MES), index=fecha.month - 1, format_func=NOMBRES_MES.get,
-                                 key="panorama_comparar_mes")
-    anio_base = col_anio.selectbox("Año", anios, index=1, key="panorama_comparar_anio")
+    with st.container(key="barra_comparar"):
+        col_texto, col_mes, col_anio = st.columns([2, 1.2, 0.8], vertical_alignment="center")
+        col_texto.markdown(f'<div class="barra-titulo">Cambio por sector y por entidad: {mes} contra…</div>'
+                           '<div class="barra-ayuda">Elige el mes y el año de comparación (por omisión, un año antes)</div>',
+                           unsafe_allow_html=True)
+        mes_base = col_mes.selectbox("Mes de comparación", list(NOMBRES_MES), index=fecha.month - 1,
+                                     format_func=NOMBRES_MES.get, label_visibility="collapsed", key="panorama_comparar_mes")
+        anio_base = col_anio.selectbox("Año de comparación", anios, index=1, label_visibility="collapsed",
+                                       key="panorama_comparar_anio")
     fecha_base = pd.Timestamp(year=anio_base, month=mes_base, day=1)
 
     if fecha_base >= fecha:
