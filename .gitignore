@@ -1,7 +1,15 @@
-# Datos (no se suben al repositorio)
-intermediate/
+# Datos: no se suben, salvo los dos archivos que necesita el tablero en la nube
+#   - intermediate/base_tablero_empleo.parquet (la base agregada, ~10 MB)
+#   - data/diccionario_de_datos_1_0525.xlsx (diccionario del IMSS)
+intermediate/*
+!intermediate/base_tablero_empleo.parquet
 *.parquet
+!intermediate/base_tablero_empleo.parquet
 *.xlsx
+!data/diccionario_de_datos_1_0525.xlsx
+
+# Notebooks de prueba
+*.ipynb
 
 # Python
 __pycache__/

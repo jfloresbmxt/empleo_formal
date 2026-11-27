@@ -1,3 +1,4 @@
+# Paquetes del tablero (los que instala Streamlit Community Cloud)
 streamlit==1.67.0
 plotly==7.2.0
 pandas==3.0.5
@@ -5,5 +6,3 @@ pyarrow==26.0.1
 polars==2.2.0
 numpy==2.5.3
 openpyxl==3.1.5
-dagster==1.13.31
-dagster-webserver==1.13.31

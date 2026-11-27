@@ -27,7 +27,8 @@ sys.path.insert(0, CARPETA_PROYECTO)
 # Los módulos del proyecto (config, gen_base_tablero…) se importan dentro de cada función
 # y no aquí arriba: así, si falta un paquete, el paso 1 lo dice con un mensaje claro
 # en lugar de un error de importación.
-PAQUETES = ["streamlit", "plotly", "pandas", "pyarrow", "polars", "openpyxl", "dagster", "dagster_webserver"]
+PAQUETES = ["streamlit", "plotly", "pandas", "pyarrow", "polars", "openpyxl"]
+PAQUETES_DAGSTER = ["dagster", "dagster_webserver"]
 
 
 def titulo(numero, texto):
@@ -37,7 +38,7 @@ def titulo(numero, texto):
 # =============================================================================
 # Paso 1. Requisitos
 # =============================================================================
-def revisar_requisitos():
+def revisar_requisitos(con_dagster=False):
     """Revisa paquetes y rutas. Si algo falta, lo dice y se detiene."""
     import config as cfg
 
@@ -47,6 +48,10 @@ def revisar_requisitos():
     for paquete in PAQUETES:
         if importlib.util.find_spec(paquete) is None:
             problemas.append(f"Falta el paquete '{paquete}'. Corre: pip install -r requirements.txt")
+    if con_dagster:
+        for paquete in PAQUETES_DAGSTER:
+            if importlib.util.find_spec(paquete) is None:
+                problemas.append(f"Falta el paquete '{paquete}'. Corre: pip install -r requirements-dagster.txt")
 
     # 2. Rutas de los datos (se ajustan en config.py)
     if not os.path.isdir(cfg.CARPETA_PARQUET):
@@ -137,7 +142,7 @@ def main():
 
     # Con --dagster, los pasos se corren y se ven desde Dagster
     if opciones.dagster:
-        revisar_requisitos()
+        revisar_requisitos(con_dagster=True)
         abrir_dagster()
         return
 

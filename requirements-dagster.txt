@@ -1,0 +1,5 @@
+# Tablero + orquestador de Dagster (solo en tu computadora):
+#   pip install -r requirements-dagster.txt
+-r requirements.txt
+dagster==1.13.31
+dagster-webserver==1.13.31

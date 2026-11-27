@@ -5,15 +5,30 @@ Aquí van las decisiones del análisis (cómo se llaman los sectores, qué secto
 se juntan, colores, textos de las notas) y las rutas. Los nombres oficiales de
 sectores y entidades salen del diccionario del IMSS.
 """
+import os
 
 # =============================================================================
 # Rutas
 # =============================================================================
-# Son las únicas líneas que hay que ajustar al instalar el proyecto en otra computadora
-CARPETA_PARQUET = "../../Data/parquet"                             # archivos asegurados_AAAA-MM-DD.parquet del IMSS
-RUTA_DICCIONARIO = "../../Data/diccionario_de_datos_1_0525.xlsx"   # diccionario oficial del IMSS
-RUTA_BASE = "intermediate/base_tablero_empleo.parquet"            # la genera gen_base_tablero.py
-RUTA_MAPA = "geo/estados.geojson"                                 # contornos de las 32 entidades
+# Todas se cuentan desde la carpeta del proyecto (donde está este archivo), así el tablero
+# encuentra sus datos aunque se abra desde otra carpeta o desde Streamlit Community Cloud.
+CARPETA_PROYECTO = os.path.dirname(os.path.abspath(__file__))
+
+
+def ruta(relativa):
+    """'intermediate/base.parquet' -> ruta completa dentro de la carpeta del proyecto."""
+    completa = os.path.normpath(os.path.join(CARPETA_PROYECTO, relativa))
+    return completa
+
+
+# Archivos mensuales del IMSS: solo los usa gen_base_tablero.py (no se suben al repositorio).
+# Es la única línea que hay que ajustar al instalar el proyecto en otra computadora.
+CARPETA_PARQUET = ruta("../../Data/parquet")
+
+# Lo que usa el tablero: viene en el repositorio, para que funcione en la nube
+RUTA_DICCIONARIO = ruta("data/diccionario_de_datos_1_0525.xlsx")   # diccionario oficial del IMSS
+RUTA_BASE = ruta("intermediate/base_tablero_empleo.parquet")       # la genera gen_base_tablero.py
+RUTA_MAPA = ruta("geo/estados.geojson")                            # contornos de las 32 entidades
 
 # =============================================================================
 # Claves especiales de la base

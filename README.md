@@ -26,20 +26,19 @@ Elaborado por la Dirección de Estudios Económicos de Nafin-Bancomext.
 
 Si es la primera vez que usas el proyecto:
 
-**1. Consigue los datos**, que no vienen en el repositorio:
-
-- Los archivos mensuales de asegurados del IMSS (`asegurados_AAAA-MM-DD.parquet`), de enero de 2000
-  al último mes disponible, todos en una misma carpeta.
-- El diccionario de datos del IMSS (`diccionario_de_datos_1_0525.xlsx`).
+**1. Consigue los archivos del IMSS**, que no vienen en el repositorio: los archivos mensuales de asegurados
+(`asegurados_AAAA-MM-DD.parquet`), de enero de 2000 al último mes disponible, todos en una misma carpeta.
+Solo hacen falta para actualizar la base: el repositorio ya trae la base más reciente y el diccionario,
+así que el tablero se puede abrir sin ellos.
 
 **2. Instala los paquetes** (solo la primera vez):
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dagster.txt   # o requirements.txt si no usarás Dagster
 ```
 
-**3. Indica dónde están los datos** (solo la primera vez): ajusta `CARPETA_PARQUET` y
-`RUTA_DICCIONARIO` al inicio de `config.py`. Son las únicas líneas que hay que cambiar.
+**3. Indica dónde están los datos** (solo la primera vez): ajusta `CARPETA_PARQUET` al
+inicio de `config.py`. Es la única línea que hay que cambiar (el diccionario ya viene en `data/`).
 
 **4. Corre el orquestador:**
 
@@ -127,13 +126,16 @@ tablero_empleo/
 ├── gen_base_tablero.py         Genera la base del tablero a partir de los archivos del IMSS
 ├── revisar_metricas.py         Imprime las cifras del Panorama para revisarlas sin abrir el tablero
 │
+├── data/
+│   └── diccionario_de_datos_1_0525.xlsx   Diccionario del IMSS (sectores y entidades)
 ├── geo/
 │   └── estados.geojson         Contornos de las 32 entidades (para los mapas)
 ├── .streamlit/
 │   └── config.toml             Colores y tipografía del tablero
-├── intermediate/               Base generada (no se sube al repositorio)
-│   └── base_tablero_empleo.parquet
-├── requirements.txt            Paquetes con versión fija
+├── intermediate/
+│   └── base_tablero_empleo.parquet   Base generada (sí se sube: la usa el tablero en la nube)
+├── requirements.txt            Paquetes del tablero, con versión fija
+├── requirements-dagster.txt    Los anteriores más Dagster (solo para el orquestador)
 ├── .gitignore
 └── README.md
 ```
@@ -200,16 +202,29 @@ pip install -r requirements.txt
 
 ### Archivos de datos
 
-Los datos no se suben al repositorio. Las rutas se ajustan en `config.py`:
+Las rutas están en `config.py`. Los archivos mensuales del IMSS no se suben al repositorio; la base del
+tablero y el diccionario sí, porque los necesita la versión en la nube.
 
 | Archivo | Ruta por omisión |
 |---|---|
 | Archivos mensuales del IMSS (`CARPETA_PARQUET`) | `../../Data/parquet/asegurados_AAAA-MM-DD.parquet` |
-| Diccionario de datos del IMSS (`RUTA_DICCIONARIO`) | `../../Data/diccionario_de_datos_1_0525.xlsx` |
+| Diccionario de datos del IMSS (`RUTA_DICCIONARIO`) | `data/diccionario_de_datos_1_0525.xlsx` |
 | Base del tablero, se genera (`RUTA_BASE`) | `intermediate/base_tablero_empleo.parquet` |
 
-Las rutas relativas se cuentan desde la carpeta del proyecto. El orquestador se ubica en esa carpeta
-aunque se llame desde otra.
+Todas las rutas se cuentan desde la carpeta del proyecto, así que el tablero y el orquestador funcionan
+aunque se abran desde otra carpeta.
+
+---
+
+## Publicar en Streamlit Community Cloud
+
+1. En [share.streamlit.io](https://share.streamlit.io), **Create app** → elegir este repositorio, rama `main`
+   y archivo `app.py`.
+2. En *Advanced settings*, elegir **Python 3.12**.
+3. Streamlit instala `requirements.txt` y abre el tablero. La base y el diccionario vienen en el repositorio
+   (`intermediate/` y `data/`), así que no hay que configurar nada más.
+
+Cada vez que se sube una base nueva con `git push`, la aplicación en la nube se actualiza sola.
 
 ---
 
@@ -221,7 +236,9 @@ Cada mes:
 2. Correr `python ejecutar.py`. Detecta el mes nuevo y actualiza la base. `gen_base_tablero.py` detiene
    la ejecución si falta un mes, si hay meses repetidos o si aparecen claves que no están en el diccionario.
 3. Comparar el total nacional y las cifras que se imprimen con el reporte mensual del IMSS.
-4. Revisar el tablero, que se abre al final. Si ya estaba abierto, basta recargar la página: la caché se
+4. Subir la base nueva para que se actualice la versión en la nube:
+   `git add intermediate/base_tablero_empleo.parquet` → `git commit -m "Datos de <mes>"` → `git push`.
+5. Revisar el tablero, que se abre al final. Si ya estaba abierto, basta recargar la página: la caché se
    renueva sola porque depende de la fecha de modificación de la base.
 
 No hay que editar código: el último mes, los periodos de comparación y los textos de fechas se
